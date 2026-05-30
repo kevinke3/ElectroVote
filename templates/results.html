@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">Election Results</h2>
+
+{% for result in results_data %}
+<div class="card" style="margin-bottom: 32px;">
+    <h3 style="font-size: 1.5rem; margin-bottom: 8px;">{{ result.election.title }}</h3>
+    <p style="color: #6b7280; margin-bottom: 24px;">Total Votes Cast: {{ result.total_votes }}</p>
+    
+    {% for candidate in result.candidates %}
+    <div style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span><strong>{{ candidate.name }}</strong> ({{ candidate.party or 'Independent' }})</span>
+            <span>{{ candidate.vote_count }} votes ({{ '%.1f'|format((candidate.vote_count / result.total_votes * 100) if result.total_votes > 0 else 0) }}%)</span>
+        </div>
+        <div style="background: #e5e7eb; border-radius: 20px; overflow: hidden;">
+            <div style="background: linear-gradient(90deg, #2563eb, #3b82f6); width: {{ (candidate.vote_count / result.total_votes * 100) if result.total_votes > 0 else 0 }}%; height: 30px; border-radius: 20px; transition: width 0.5s ease;"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<script>
+    // Auto-refresh results every 10 seconds
+    setInterval(() => {
+        location.reload();
+    }, 10000);
+</script>
+{% endblock %}

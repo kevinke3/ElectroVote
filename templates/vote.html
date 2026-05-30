@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">{{ election.title }}</h2>
+<p style="color: #6b7280; margin-bottom: 32px;">Select your preferred candidate below</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+    {% for candidate in candidates %}
+    <div class="card candidate-card" data-id="{{ candidate.id }}" data-name="{{ candidate.name }}">
+        <h3 style="font-size: 1.5rem; margin-bottom: 8px;">{{ candidate.name }}</h3>
+        {% if candidate.party %}
+        <p style="color: #2563eb; font-weight: 500; margin-bottom: 12px;">{{ candidate.party }}</p>
+        {% endif %}
+        <p style="color: #6b7280; margin-bottom: 20px;">{{ candidate.description or 'No description provided' }}</p>
+        <button class="btn btn-primary vote-btn" style="width: 100%;">Vote for {{ candidate.name.split()[0] }}</button>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="position: fixed; bottom: 24px; right: 24px;">
+    <a href="/student/dashboard" class="btn btn-outline">← Back to Dashboard</a>
+</div>
+
+<script>
+    document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const card = this.closest('.candidate-card');
+            const candidateId = card.dataset.id;
+            const candidateName = card.dataset.name;
+            
+            if (confirm(`Are you sure you want to vote for ${candidateName}? This action cannot be undone.`)) {
+                try {
+                    const response = await fetch('/cast_vote', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            candidate_id: parseInt(candidateId),
+                            election_id: {{ election.id }}
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        alert('✓ Vote cast successfully!');
+                        window.location.href = '/student/dashboard';
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                } catch (error) {
+                    alert('An error occurred. Please try again.');
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    .candidate-card {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .candidate-card:hover {
+        transform: translateY(-4px);
+        border: 2px solid #2563eb;
+    }
+</style>
+{% endblock %}

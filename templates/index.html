@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 60px 0 40px;">
+    <h1 style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 16px;">
+        ElectroVote
+    </h1>
+    <p style="font-size: 1.25rem; color: #6b7280; max-width: 600px; margin: 0 auto;">
+        Modern, Secure, and Transparent University Voting System
+    </p>
+</div>
+
+<section style="padding: 40px 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
+        <div class="card">
+            <div style="font-size: 3rem; margin-bottom: 16px;">🔒</div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Secure Voting</h3>
+            <p style="color: #6b7280;">End-to-end encrypted votes with one-person-one-vote guarantee</p>
+        </div>
+        <div class="card">
+            <div style="font-size: 3rem; margin-bottom: 16px;">📊</div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Real-time Results</h3>
+            <p style="color: #6b7280;">Live vote counting with interactive charts and progress bars</p>
+        </div>
+        <div class="card">
+            <div style="font-size: 3rem; margin-bottom: 16px;">👥</div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Multi-role Access</h3>
+            <p style="color: #6b7280;">Separate dashboards for students and administrators</p>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 40px 0;">
+    <h2 style="text-align: center; font-size: 2rem; margin-bottom: 40px;">How It Works</h2>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 40px;">
+        <div style="text-align: center; flex: 1; min-width: 200px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; border-radius: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.5rem; font-weight: bold; color: #2563eb;">1</div>
+            <h4>Login</h4>
+            <p style="color: #6b7280;">Students login with unique credentials</p>
+        </div>
+        <div style="text-align: center; flex: 1; min-width: 200px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; border-radius: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.5rem; font-weight: bold; color: #2563eb;">2</div>
+            <h4>View Elections</h4>
+            <p style="color: #6b7280;">See all active voting sessions</p>
+        </div>
+        <div style="text-align: center; flex: 1; min-width: 200px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; border-radius: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.5rem; font-weight: bold; color: #2563eb;">3</div>
+            <h4>Cast Vote</h4>
+            <p style="color: #6b7280;">Select your preferred candidate</p>
+        </div>
+        <div style="text-align: center; flex: 1; min-width: 200px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; border-radius: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.5rem; font-weight: bold; color: #2563eb;">4</div>
+            <h4>View Results</h4>
+            <p style="color: #6b7280;">See live election results</p>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 40px 0; text-align: center;">
+    <h2 style="font-size: 2rem; margin-bottom: 16px;">Ready to Vote?</h2>
+    <p style="color: #6b7280; margin-bottom: 32px;">Secure, transparent, and easy to use</p>
+    <a href="/login" class="btn btn-primary" style="padding: 12px 32px; font-size: 1.1rem;">Get Started</a>
+</section>
+{% endblock %}

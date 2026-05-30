@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">Manage Candidates</h2>
+
+<!-- Statistics Summary -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    <div class="card" style="text-align: center; padding: 20px;">
+        <div style="font-size: 2rem;">👥</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #2563eb;">{{ candidates|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Total Candidates</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <div style="font-size: 2rem;">🗳️</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #10b981;">{{ candidates|sum(attribute='vote_count') }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Total Votes Cast</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <div style="font-size: 2rem;">📊</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #f59e0b;">{{ elections|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Active Elections</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <div style="font-size: 2rem;">🏆</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;">
+            {% set max_votes = candidates|map(attribute='vote_count')|max if candidates else 0 %}
+            {% set winners = candidates|selectattr('vote_count', 'equalto', max_votes)|list if max_votes > 0 else [] %}
+            {{ winners|length }}
+        </div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Leading Candidates</div>
+    </div>
+</div>
+
+<!-- Add New Candidate Form -->
+<div class="card" style="margin-bottom: 32px; background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
+    <h3 style="font-size: 1.3rem; margin-bottom: 8px;">✨ Add New Candidate</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">Register a new candidate for an election</p>
+    
+    <form method="POST" action="/admin/add_candidate" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Candidate Name *</label>
+            <input type="text" name="name" placeholder="e.g., Sarah Johnson" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Party/Affiliation</label>
+            <input type="text" name="party" placeholder="e.g., Student Unity Party" 
+                   style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+            <small style="color: #6b7280; font-size: 0.75rem;">Optional - Leave blank for independent</small>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Select Election *</label>
+            <select name="election_id" required style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+                <option value="">Choose an election</option>
+                {% for election in elections %}
+                <option value="{{ election.id }}">
+                    {{ election.title }} 
+                    {% if election.is_active %} (Active){% endif %}
+                    {% if not election.is_active %} (Inactive){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="grid-column: 1/-1;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Description / Manifesto</label>
+            <textarea name="description" placeholder="Describe the candidate's background, goals, and manifesto..." rows="3" 
+                      style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;"></textarea>
+        </div>
+        
+        <div style="grid-column: 1/-1;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
+                ➕ Add Candidate
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Search and Filter -->
+<div class="card" style="margin-bottom: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">🔍 Search Candidates</label>
+            <input type="text" id="searchCandidate" placeholder="Search by name or party..." 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">📅 Filter by Election</label>
+            <select id="electionFilter" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                <option value="all">All Elections</option>
+                {% for election in elections %}
+                <option value="{{ election.id }}">{{ election.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">🏆 Sort by</label>
+            <select id="sortCandidates" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                <option value="name">Name (A-Z)</option>
+                <option value="votes">Votes (Highest first)</option>
+                <option value="election">Election</option>
+                <option value="party">Party</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Candidates Grid View -->
+<h3 style="margin-bottom: 20px;">Candidate Directory</h3>
+
+{% if candidates %}
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 24px;" id="candidatesGrid">
+    {% for candidate in candidates %}
+    <div class="card candidate-card" 
+         data-name="{{ candidate.name|lower }}"
+         data-party="{{ candidate.party|lower or '' }}"
+         data-election="{{ candidate.election_id }}"
+         data-votes="{{ candidate.vote_count }}"
+         style="transition: all 0.3s;">
+        
+        <!-- Candidate Header -->
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+            <div>
+                <div style="font-size: 2.5rem;">👤</div>
+                <h3 style="font-size: 1.3rem; margin-top: 8px; color: #1e293b;">{{ candidate.name }}</h3>
+                {% if candidate.party %}
+                <div style="display: inline-block; background: #eff6ff; padding: 4px 12px; border-radius: 20px; margin-top: 8px;">
+                    <span style="color: #2563eb; font-size: 0.85rem; font-weight: 500;">{{ candidate.party }}</span>
+                </div>
+                {% else %}
+                <div style="display: inline-block; background: #f3f4f6; padding: 4px 12px; border-radius: 20px; margin-top: 8px;">
+                    <span style="color: #6b7280; font-size: 0.85rem;">Independent</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Vote Count Badge -->
+            <div style="text-align: center;">
+                <div style="background: linear-gradient(135deg, #2563eb, #3b82f6); color: white; padding: 8px 16px; border-radius: 30px;">
+                    <div style="font-size: 1.5rem; font-weight: 700;">{{ candidate.vote_count }}</div>
+                    <div style="font-size: 0.7rem;">votes</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Description -->
+        {% if candidate.description %}
+        <p style="color: #6b7280; margin: 12px 0; font-size: 0.9rem; line-height: 1.5;">
+            {{ candidate.description[:100] }}{% if candidate.description|length > 100 %}...{% endif %}
+        </p>
+        {% endif %}
+        
+        <!-- Election Info -->
+        <div style="margin: 16px 0; padding: 12px; background: #f9fafb; border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="color: #6b7280; font-size: 0.8rem;">🗳️ Election</span>
+                    <div style="font-weight: 600; color: #1e293b;">{{ candidate.election.title }}</div>
+                </div>
+                {% if candidate.election.is_active %}
+                <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                    Active
+                </span>
+                {% else %}
+                <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                    Inactive
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        {% set total_votes_in_election = candidate.election.candidates|sum(attribute='vote_count') %}
+        {% set vote_percentage = (candidate.vote_count / total_votes_in_election * 100) if total_votes_in_election > 0 else 0 %}
+        <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span style="font-size: 0.8rem; color: #6b7280;">Vote Share</span>
+                <span style="font-size: 0.8rem; font-weight: 600; color: #2563eb;">{{ '%.1f'|format(vote_percentage) }}%</span>
+            </div>
+            <div style="background: #e5e7eb; border-radius: 20px; overflow: hidden; height: 8px;">
+                <div style="background: linear-gradient(90deg, #2563eb, #3b82f6); width: {{ vote_percentage }}%; height: 100%; transition: width 0.5s ease;"></div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div style="display: flex; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+            <a href="/admin/delete_candidate/{{ candidate.id }}" 
+               onclick="return confirm('⚠️ Delete candidate {{ candidate.name }}?\n\nThis action cannot be undone.\nAll votes for this candidate will be lost.')"
+               class="btn-outline" style="flex: 1; text-align: center; padding: 8px; border-color: #ef4444; color: #ef4444;">
+                🗑️ Delete
+            </a>
+            <button onclick="viewCandidateDetails('{{ candidate.id }}', '{{ candidate.name }}', '{{ candidate.party }}', '{{ candidate.description|replace('\n', ' ') }}', '{{ candidate.election.title }}', {{ candidate.vote_count }})" 
+                    class="btn-outline" style="flex: 1; text-align: center; padding: 8px;">
+                📊 Details
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 60px;">
+    <div style="font-size: 4rem; margin-bottom: 16px;">👤</div>
+    <h3 style="font-size: 1.5rem; margin-bottom: 8px;">No Candidates Registered</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">Get started by adding your first candidate using the form above.</p>
+    <div style="background: #f0f9ff; padding: 16px; border-radius: 12px; text-align: left; max-width: 400px; margin: 0 auto;">
+        <p style="color: #0369a1; font-size: 0.9rem;">💡 <strong>Quick Tip:</strong></p>
+        <ul style="color: #0369a1; font-size: 0.85rem; margin-top: 8px; margin-left: 20px;">
+            <li>Create an election first before adding candidates</li>
+            <li>Candidates must be assigned to an election</li>
+            <li>Party affiliation is optional</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<!-- Candidate Details Modal -->
+<div id="detailsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 500px; margin: 20px; animation: slideIn 0.3s ease-out;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 1.5rem;" id="modalCandidateName"></h3>
+            <button onclick="closeDetailsModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+        
+        <div id="modalParty" style="display: inline-block; background: #eff6ff; padding: 4px 12px; border-radius: 20px; margin-bottom: 20px;">
+            <span style="color: #2563eb; font-size: 0.85rem; font-weight: 500;"></span>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 8px;">🗳️ Election</h4>
+            <p id="modalElection" style="color: #4b5563;"></p>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 8px;">📊 Vote Statistics</h4>
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <p style="color: #4b5563;">Total Votes Received:</p>
+                <p style="font-size: 2rem; font-weight: 700; color: #2563eb;" id="modalVotes"></p>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 8px;">📝 Description / Manifesto</h4>
+            <p id="modalDescription" style="color: #6b7280; line-height: 1.6;"></p>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            <button onclick="closeDetailsModal()" class="btn-outline" style="flex: 1;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Search and filter functionality
+    function filterAndSortCandidates() {
+        const searchTerm = document.getElementById('searchCandidate').value.toLowerCase();
+        const electionFilter = document.getElementById('electionFilter').value;
+        const sortBy = document.getElementById('sortCandidates').value;
+        
+        const cards = Array.from(document.querySelectorAll('.candidate-card'));
+        
+        // Filter
+        const visibleCards = cards.filter(card => {
+            const name = card.dataset.name;
+            const party = card.dataset.party;
+            const election = card.dataset.election;
+            
+            let show = true;
+            
+            if (searchTerm && !name.includes(searchTerm) && !party.includes(searchTerm)) {
+                show = false;
+            }
+            
+            if (electionFilter !== 'all' && election !== electionFilter) {
+                show = false;
+            }
+            
+            return show;
+        });
+        
+        // Sort
+        visibleCards.sort((a, b) => {
+            if (sortBy === 'name') {
+                return a.dataset.name.localeCompare(b.dataset.name);
+            } else if (sortBy === 'votes') {
+                return parseInt(b.dataset.votes) - parseInt(a.dataset.votes);
+            } else if (sortBy === 'election') {
+                return a.dataset.election - b.dataset.election;
+            } else if (sortBy === 'party') {
+                return (a.dataset.party || '').localeCompare(b.dataset.party || '');
+            }
+            return 0;
+        });
+        
+        // Update display
+        cards.forEach(card => {
+            card.style.display = 'none';
+        });
+        
+        visibleCards.forEach(card => {
+            card.style.display = '';
+        });
+        
+        // Update counter
+        const container = document.getElementById('candidatesGrid');
+        let counterDisplay = document.getElementById('candidateCounter');
+        if (!counterDisplay) {
+            counterDisplay = document.createElement('div');
+            counterDisplay.id = 'candidateCounter';
+            counterDisplay.style.marginTop = '20px';
+            counterDisplay.style.textAlign = 'center';
+            counterDisplay.style.color = '#6b7280';
+            container.after(counterDisplay);
+        }
+        counterDisplay.innerHTML = `Showing ${visibleCards.length} of ${cards.length} candidates`;
+    }
+    
+    // Add event listeners
+    document.getElementById('searchCandidate').addEventListener('keyup', filterAndSortCandidates);
+    document.getElementById('electionFilter').addEventListener('change', filterAndSortCandidates);
+    document.getElementById('sortCandidates').addEventListener('change', filterAndSortCandidates);
+    
+    // View candidate details
+    function viewCandidateDetails(id, name, party, description, election, votes) {
+        document.getElementById('modalCandidateName').textContent = name;
+        document.getElementById('modalParty').innerHTML = party ? 
+            `<span style="color: #2563eb; font-size: 0.85rem; font-weight: 500;">${party}</span>` : 
+            `<span style="color: #6b7280; font-size: 0.85rem;">Independent</span>`;
+        document.getElementById('modalElection').textContent = election;
+        document.getElementById('modalVotes').textContent = votes;
+        document.getElementById('modalDescription').textContent = description || 'No description provided.';
+        document.getElementById('detailsModal').style.display = 'flex';
+    }
+    
+    function closeDetailsModal() {
+        document.getElementById('detailsModal').style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('detailsModal');
+        if (event.target === modal) {
+            closeDetailsModal();
+        }
+    }
+    
+    // Auto-hide flash messages
+    setTimeout(() => {
+        document.querySelectorAll('.flash').forEach(flash => {
+            flash.style.opacity = '0';
+            setTimeout(() => flash.remove(), 300);
+        });
+    }, 3000);
+    
+    // Animate vote percentages on load
+    document.querySelectorAll('.candidate-card').forEach(card => {
+        const progressBar = card.querySelector('div[style*="width:"]');
+        if (progressBar) {
+            const width = progressBar.style.width;
+            progressBar.style.width = '0%';
+            setTimeout(() => {
+                progressBar.style.width = width;
+            }, 100);
+        }
+    });
+</script>
+
+<style>
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .candidate-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .candidate-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    @media (max-width: 768px) {
+        .candidate-card {
+            min-width: 280px;
+        }
+    }
+</style>
+{% endblock %}

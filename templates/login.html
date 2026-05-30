@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 60px auto;">
+    <div class="card" style="padding: 40px;">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="font-size: 3rem; margin-bottom: 16px;">🎓</div>
+            <h2 style="font-size: 1.8rem;">Welcome to ElectroVote</h2>
+            <p style="color: #6b7280; margin-top: 8px;">Login with your Student ID</p>
+        </div>
+        
+        <form method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Student ID</label>
+                <input type="text" name="student_id" placeholder="e.g., STU2024001" required 
+                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif; transition: all 0.3s;">
+            </div>
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required 
+                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">Login</button>
+        </form>
+        
+        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
+            <p style="text-align: center; color: #6b7280; font-size: 0.9rem;">
+                🔐 Demo Admin Access:<br>
+                <strong>Student ID:</strong> ADMIN001<br>
+                <strong>Password:</strong> admin123
+            </p>
+            <p style="text-align: center; color: #9ca3af; font-size: 0.8rem; margin-top: 12px;">
+                Students: Use the Student ID and password provided by your administrator
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+</style>
+{% endblock %}

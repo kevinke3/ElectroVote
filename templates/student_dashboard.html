@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .countdown-timer {
+        font-family: 'Outfit', monospace;
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 12px;
+        display: inline-block;
+    }
+    .countdown-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .countdown-upcoming {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .timer-unit {
+        font-size: 0.8rem;
+        font-weight: normal;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); padding: 40px 0; margin: -24px -24px 32px -24px; border-radius: 0 0 30px 30px;">
+    <div class="container">
+        <h1 style="font-size: 2.5rem; margin-bottom: 8px;">Welcome, {{ user.name }}! 👋</h1>
+        <p style="color: #6b7280; font-size: 1.1rem;">Student ID: {{ user.student_id }}</p>
+        {% if user.has_voted %}
+            <div style="margin-top: 16px; padding: 12px 20px; background: #d1fae5; border-radius: 12px; color: #065f46; display: inline-block;">
+                ✓ You have already cast your vote in this election cycle
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <h2 style="font-size: 1.8rem; margin-bottom: 24px;">Active Elections</h2>
+    
+    {% if elections %}
+        <div style="display: grid; gap: 24px;">
+            {% for election in elections %}
+            <div class="card" id="election-{{ election.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 16px;">
+                    <div style="flex: 1;">
+                        <h3 style="font-size: 1.5rem; margin-bottom: 8px; color: #1e293b;">{{ election.title }}</h3>
+                        <p style="color: #6b7280; margin-bottom: 16px; line-height: 1.5;">{{ election.description }}</p>
+                        <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px;">
+                            <div>
+                                <span style="color: #10b981; font-weight: 500;">📅 Started:</span>
+                                <span style="color: #4b5563;">{{ election.start_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                            </div>
+                            <div>
+                                <span style="color: #ef4444; font-weight: 500;">⏰ Ends:</span>
+                                <span style="color: #4b5563;" id="end-date-{{ election.id }}">{{ election.end_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                            </div>
+                        </div>
+                        <div class="countdown-timer countdown-active" id="countdown-{{ election.id }}">
+                            Loading...
+                        </div>
+                    </div>
+                    <div>
+                        {% if not user.has_voted %}
+                            <a href="/vote/{{ election.id }}" class="btn btn-primary" style="padding: 12px 32px; font-size: 1rem;">
+                                🗳️ Cast Your Vote
+                            </a>
+                        {% else %}
+                            <button class="btn-outline" disabled style="padding: 12px 32px; opacity: 0.6; cursor: not-allowed;">
+                                ✓ Already Voted
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 60px;">
+            <div style="font-size: 4rem; margin-bottom: 16px;">📭</div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 8px;">No Active Elections</h3>
+            <p style="color: #6b7280;">There are no active elections at the moment. Please check back later.</p>
+        </div>
+    {% endif %}
+    
+    <!-- Upcoming Elections -->
+    {% if upcoming_elections %}
+    <h2 style="font-size: 1.8rem; margin: 48px 0 24px;">Upcoming Elections</h2>
+    <div style="display: grid; gap: 24px;">
+        {% for election in upcoming_elections %}
+        <div class="card" style="opacity: 0.8;">
+            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 16px;">
+                <div style="flex: 1;">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 8px; color: #1e293b;">{{ election.title }}</h3>
+                    <p style="color: #6b7280; margin-bottom: 16px;">{{ election.description }}</p>
+                    <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <div>
+                            <span style="color: #f59e0b; font-weight: 500;">📅 Starts:</span>
+                            <span style="color: #4b5563;">{{ election.start_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                        <div>
+                            <span style="color: #ef4444; font-weight: 500;">⏰ Ends:</span>
+                            <span style="color: #4b5563;">{{ election.end_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                    <div class="countdown-timer countdown-upcoming" id="countdown-{{ election.id }}">
+                        Loading...
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-outline" disabled style="padding: 12px 32px; opacity: 0.5; cursor: not-allowed;">
+                        ⏳ Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function updateCountdowns() {
+        const now = new Date();
+        
+        {% for election in elections %}
+            const endDate{{ election.id }} = new Date("{{ election.end_date.isoformat() }}");
+            const timeDiff{{ election.id }} = endDate{{ election.id }} - now;
+            
+            if (timeDiff{{ election.id }} > 0) {
+                const days = Math.floor(timeDiff{{ election.id }} / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeDiff{{ election.id }} % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeDiff{{ election.id }} % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeDiff{{ election.id }} % (1000 * 60)) / 1000);
+                
+                let countdownText = '';
+                if (days > 0) {
+                    countdownText = `${days}d ${hours}h ${minutes}m remaining`;
+                } else if (hours > 0) {
+                    countdownText = `${hours}h ${minutes}m ${seconds}s remaining`;
+                } else if (minutes > 0) {
+                    countdownText = `${minutes}m ${seconds}s remaining`;
+                } else {
+                    countdownText = `${seconds}s remaining`;
+                }
+                
+                document.getElementById('countdown-{{ election.id }}').innerHTML = `⏰ ${countdownText}`;
+            } else {
+                document.getElementById('countdown-{{ election.id }}').innerHTML = '✓ Voting Ended';
+            }
+        {% endfor %}
+        
+        {% for election in upcoming_elections %}
+            const startDate{{ election.id }} = new Date("{{ election.start_date.isoformat() }}");
+            const timeUntilStart{{ election.id }} = startDate{{ election.id }} - now;
+            
+            if (timeUntilStart{{ election.id }} > 0) {
+                const days = Math.floor(timeUntilStart{{ election.id }} / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeUntilStart{{ election.id }} % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeUntilStart{{ election.id }} % (1000 * 60 * 60)) / (1000 * 60));
+                
+                let countdownText = '';
+                if (days > 0) {
+                    countdownText = `Starts in ${days}d ${hours}h`;
+                } else if (hours > 0) {
+                    countdownText = `Starts in ${hours}h ${minutes}m`;
+                } else if (minutes > 0) {
+                    countdownText = `Starts in ${minutes}m`;
+                } else {
+                    countdownText = `Starting soon!`;
+                }
+                
+                document.getElementById('countdown-{{ election.id }}').innerHTML = `⏳ ${countdownText}`;
+            } else {
+                location.reload(); // Reload page when election becomes active
+            }
+        {% endfor %}
+    }
+    
+    // Update countdowns every second
+    setInterval(updateCountdowns, 1000);
+    updateCountdowns();
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">Admin Dashboard</h2>
+
+<!-- Stats Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 48px;">
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem;">👥</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #2563eb;">{{ stats.total_students }}</div>
+        <div style="color: #6b7280;">Registered Voters</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem;">🗳️</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #10b981;">{{ stats.total_votes_cast }}</div>
+        <div style="color: #6b7280;">Total Votes Cast</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem;">📊</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #f59e0b;">{{ stats.turnout_percentage|round(1) }}%</div>
+        <div style="color: #6b7280;">Voter Turnout</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem;">📅</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;">{{ stats.active_elections }}</div>
+        <div style="color: #6b7280;">Active Elections</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem;">👤</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #ec489a;">{{ stats.total_candidates }}</div>
+        <div style="color: #6b7280;">Total Candidates</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px;">
+    <a href="/admin/manage_voters" class="btn btn-primary">👥 Manage Voters</a>
+    <a href="/admin/manage_candidates" class="btn btn-primary">👤 Manage Candidates</a>
+    <a href="/admin/manage_elections" class="btn btn-primary">📅 Manage Elections</a>
+    <a href="/results" class="btn btn-outline">📊 View Results</a>
+</div>
+
+<!-- Recent Voters -->
+<h3 style="margin-bottom: 20px;">Recently Registered Voters</h3>
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f9fafb; border-bottom: 2px solid #e5e7eb;">
+                <th style="padding: 12px; text-align: left;">Student ID</th>
+                <th style="padding: 12px; text-align: left;">Name</th>
+                <th style="padding: 12px; text-align: left;">Voting Status</th>
+                <th style="padding: 12px; text-align: left;">Registered</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students[:5] %}
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 12px; font-weight: 500;">{{ student.student_id }}</td>
+                <td style="padding: 12px;">{{ student.name }}</td>
+                <td style="padding: 12px;">
+                    {% if student.has_voted %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">✓ Voted</span>
+                    {% else %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">○ Not Voted</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">{{ student.created_at.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if students|length > 5 %}
+    <div style="margin-top: 16px; text-align: center;">
+        <a href="/admin/manage_voters" class="btn-outline" style="padding: 8px 24px;">View All Voters →</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Elections Summary -->
+<h3 style="margin: 32px 0 20px;">Elections Overview</h3>
+<div style="display: grid; gap: 16px;">
+    {% for election in elections[:3] %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h4 style="font-size: 1.1rem;">{{ election.title }}</h4>
+                <p style="color: #6b7280; font-size: 0.9rem;">{{ election.start_date.strftime('%Y-%m-%d') }} → {{ election.end_date.strftime('%Y-%m-%d') }}</p>
+            </div>
+            <span style="padding: 4px 12px; border-radius: 20px; background: {% if election.is_active %}#d1fae5{% else %}#fee2e2{% endif %}; color: {% if election.is_active %}#065f46{% else %}#991b1b{% endif %}; font-size: 0.8rem; font-weight: 600;">
+                {{ 'Active' if election.is_active else 'Inactive' }}
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,551 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">Manage Voters</h2>
+
+<!-- Register New Voter Form -->
+<div class="card" style="margin-bottom: 32px;">
+    <h3 style="font-size: 1.3rem; margin-bottom: 8px;">📝 Register New Voter</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">Add new students to the voting system</p>
+    
+    <form method="POST" action="/admin/register_voter" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Student ID *</label>
+            <input type="text" name="student_id" placeholder="e.g., STU2024001" required 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Full Name *</label>
+            <input type="text" name="name" placeholder="e.g., John Doe" required 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Email Address</label>
+            <input type="email" name="email" placeholder="student@university.edu" 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+            <small style="color: #6b7280; font-size: 0.75rem;">For notifications & receipts</small>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Department</label>
+            <select name="department" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+                <option value="">Select Department</option>
+                <optgroup label="Engineering & Technology">
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Software Engineering">Software Engineering</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                </optgroup>
+                <optgroup label="Business & Economics">
+                    <option value="Business Administration">Business Administration</option>
+                    <option value="Economics">Economics</option>
+                    <option value="Accounting">Accounting</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Marketing">Marketing</option>
+                </optgroup>
+                <optgroup label="Sciences & Mathematics">
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="Statistics">Statistics</option>
+                </optgroup>
+                <optgroup label="Humanities & Arts">
+                    <option value="English Literature">English Literature</option>
+                    <option value="History">History</option>
+                    <option value="Psychology">Psychology</option>
+                    <option value="Sociology">Sociology</option>
+                    <option value="Fine Arts">Fine Arts</option>
+                </optgroup>
+                <optgroup label="Health Sciences">
+                    <option value="Medicine">Medicine</option>
+                    <option value="Nursing">Nursing</option>
+                    <option value="Pharmacy">Pharmacy</option>
+                    <option value="Public Health">Public Health</option>
+                </optgroup>
+            </select>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Year of Study</label>
+            <select name="year_of_study" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+                <option value="">Select Year</option>
+                <option value="1">1st Year - Freshman</option>
+                <option value="2">2nd Year - Sophomore</option>
+                <option value="3">3rd Year - Junior</option>
+                <option value="4">4th Year - Senior</option>
+                <option value="5">5th Year+ - Graduate/Extended</option>
+            </select>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Password *</label>
+            <input type="password" name="password" placeholder="Min. 4 characters" required 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+            <small style="color: #6b7280; font-size: 0.75rem;">Will be sent to student's email</small>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Confirm Password *</label>
+            <input type="password" name="confirm_password" placeholder="Re-enter password" required 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div style="display: flex; align-items: end;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">➕ Register Voter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Statistics Summary -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    <div class="card" style="text-align: center; padding: 16px;">
+        <div style="font-size: 1.5rem;">👥</div>
+        <div style="font-size: 1.5rem; font-weight: 700; color: #2563eb;">{{ students|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Total Voters</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 16px;">
+        <div style="font-size: 1.5rem;">✓</div>
+        <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;">{{ students|selectattr('has_voted', 'equalto', true)|list|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Have Voted</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 16px;">
+        <div style="font-size: 1.5rem;">○</div>
+        <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">{{ students|selectattr('has_voted', 'equalto', false)|list|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Pending Votes</div>
+    </div>
+    <div class="card" style="text-align: center; padding: 16px;">
+        <div style="font-size: 1.5rem;">📧</div>
+        <div style="font-size: 1.5rem; font-weight: 700; color: #8b5cf6;">{{ students|selectattr('email', 'defined')|selectattr('email', 'ne', '')|list|length }}</div>
+        <div style="color: #6b7280; font-size: 0.9rem;">Email Enabled</div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="card" style="margin-bottom: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">🔍 Search</label>
+            <input type="text" id="searchInput" placeholder="Search by name or ID..." 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">📊 Filter by Status</label>
+            <select id="statusFilter" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                <option value="all">All Voters</option>
+                <option value="voted">Have Voted</option>
+                <option value="not_voted">Not Voted Yet</option>
+            </select>
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">🏛️ Filter by Department</label>
+            <select id="deptFilter" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                <option value="all">All Departments</option>
+                {% set departments = students|map(attribute='department')|unique|list %}
+                {% for dept in departments if dept %}
+                    <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">📅 Filter by Year</label>
+            <select id="yearFilter" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                <option value="all">All Years</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+                <option value="5">5th Year+</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Voters List -->
+<h3 style="margin-bottom: 20px;">Registered Voters</h3>
+
+{% if students %}
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse;" id="votersTable">
+        <thead>
+            <tr style="background: #f9fafb; border-bottom: 2px solid #e5e7eb;">
+                <th style="padding: 12px; text-align: left;">Student ID</th>
+                <th style="padding: 12px; text-align: left;">Name</th>
+                <th style="padding: 12px; text-align: left;">Email</th>
+                <th style="padding: 12px; text-align: left;">Department</th>
+                <th style="padding: 12px; text-align: left;">Year</th>
+                <th style="padding: 12px; text-align: left;">Status</th>
+                <th style="padding: 12px; text-align: left;">Registered On</th>
+                <th style="padding: 12px; text-align: left;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr class="voter-row" style="border-bottom: 1px solid #e5e7eb;" 
+                data-name="{{ student.name|lower }}"
+                data-id="{{ student.student_id|lower }}"
+                data-status="{{ 'voted' if student.has_voted else 'not_voted' }}"
+                data-department="{{ student.department or '' }}"
+                data-year="{{ student.year_of_study or '' }}">
+                <td style="padding: 12px; font-weight: 500;">{{ student.student_id }}</td>
+                <td style="padding: 12px;">{{ student.name }}</td>
+                <td style="padding: 12px;">
+                    {% if student.email %}
+                        <span style="color: #10b981;">✓ {{ student.email }}</span>
+                    {% else %}
+                        <span style="color: #9ca3af;">Not provided</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">{{ student.department or '-' }}</td>
+                <td style="padding: 12px;">
+                    {% if student.year_of_study %}
+                        {{ student.year_of_study }}{% if student.year_of_study == 1 %}st{% elif student.year_of_study == 2 %}nd{% elif student.year_of_study == 3 %}rd{% else %}th{% endif %} Year
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    {% if student.has_voted %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">✓ Voted</span>
+                    {% else %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">○ Not Voted</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px; font-size: 0.85rem;">{{ student.created_at.strftime('%Y-%m-%d') }}</td>
+                <td style="padding: 12px;">
+                    <button onclick="resetPassword('{{ student.id }}', '{{ student.name }}')" 
+                            class="btn-outline" style="padding: 6px 12px; margin-right: 8px; font-size: 0.85rem;">
+                        🔑 Reset
+                    </button>
+                    {% if not student.has_voted %}
+                    <a href="/admin/delete_voter/{{ student.id }}" 
+                       onclick="return confirm('⚠️ Delete voter {{ student.name }}?\n\nThis action cannot be undone. The student will lose access to the system.')"
+                       class="btn-outline" style="padding: 6px 12px; border-color: #ef4444; color: #ef4444; font-size: 0.85rem;">
+                        🗑️ Delete
+                    </a>
+                    {% else %}
+                        <button class="btn-outline" disabled style="padding: 6px 12px; opacity: 0.5; cursor: not-allowed;" 
+                                title="Cannot delete voters who have already cast their vote">
+                            🔒 Locked
+                        </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 60px;">
+    <div style="font-size: 4rem; margin-bottom: 16px;">👥</div>
+    <h3 style="font-size: 1.5rem; margin-bottom: 8px;">No Voters Registered</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">Get started by registering your first voter using the form above.</p>
+    <div style="background: #f0f9ff; padding: 16px; border-radius: 12px; text-align: left; max-width: 400px; margin: 0 auto;">
+        <p style="color: #0369a1; font-size: 0.9rem;">💡 <strong>Quick Tip:</strong></p>
+        <ul style="color: #0369a1; font-size: 0.85rem; margin-top: 8px; margin-left: 20px;">
+            <li>Student ID should be unique</li>
+            <li>Email is optional but recommended for notifications</li>
+            <li>Password will be sent to student's email if provided</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reset Password Modal -->
+<div id="resetModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 450px; margin: 20px; animation: slideIn 0.3s ease-out;">
+        <h3 style="margin-bottom: 8px;">Reset Student Password</h3>
+        <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.9rem;">Reset password for <strong id="studentName"></strong></p>
+        
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">New Password</label>
+            <input type="password" id="newPassword" placeholder="Minimum 4 characters" 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+            <small style="color: #6b7280;">Will be sent to student's email if available</small>
+        </div>
+        
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500;">Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" placeholder="Re-enter new password" 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            <button onclick="submitPasswordReset()" class="btn btn-primary" style="flex: 1;">Reset Password</button>
+            <button onclick="closeModal()" class="btn-outline" style="flex: 1;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Import Section (Optional) -->
+<div class="card" style="margin-top: 32px; background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
+    <h3 style="font-size: 1.3rem; margin-bottom: 8px;">📎 Bulk Import Voters</h3>
+    <p style="color: #6b7280; margin-bottom: 16px;">Import multiple voters at once using CSV file</p>
+    
+    <form id="bulkImportForm" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+            <input type="file" id="csvFile" accept=".csv" 
+                   style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px;">
+            <small style="color: #6b7280;">CSV format: student_id,name,email,department,year,password</small>
+        </div>
+        <div>
+            <button type="button" onclick="downloadTemplate()" class="btn-outline">📥 Download Template</button>
+            <button type="button" onclick="bulkImport()" class="btn btn-primary">⬆️ Import CSV</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let currentUserId = null;
+    
+    // Search and filter functionality
+    function filterTable() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const deptFilter = document.getElementById('deptFilter').value;
+        const yearFilter = document.getElementById('yearFilter').value;
+        
+        const rows = document.querySelectorAll('.voter-row');
+        
+        rows.forEach(row => {
+            const name = row.dataset.name;
+            const studentId = row.dataset.id;
+            const status = row.dataset.status;
+            const department = row.dataset.department;
+            const year = row.dataset.year;
+            
+            let show = true;
+            
+            // Search filter
+            if (searchTerm && !name.includes(searchTerm) && !studentId.includes(searchTerm)) {
+                show = false;
+            }
+            
+            // Status filter
+            if (statusFilter !== 'all' && status !== statusFilter) {
+                show = false;
+            }
+            
+            // Department filter
+            if (deptFilter !== 'all' && department !== deptFilter) {
+                show = false;
+            }
+            
+            // Year filter
+            if (yearFilter !== 'all' && year !== yearFilter) {
+                show = false;
+            }
+            
+            row.style.display = show ? '' : 'none';
+        });
+        
+        // Update visible count
+        const visibleCount = document.querySelectorAll('.voter-row[style="display: none;"]').length;
+        const totalRows = rows.length;
+        const visible = totalRows - visibleCount;
+        
+        // Add counter display if not exists
+        let counterDisplay = document.getElementById('filterCounter');
+        if (!counterDisplay) {
+            counterDisplay = document.createElement('div');
+            counterDisplay.id = 'filterCounter';
+            counterDisplay.style.marginTop = '10px';
+            counterDisplay.style.textAlign = 'center';
+            counterDisplay.style.color = '#6b7280';
+            document.querySelector('#votersTable').after(counterDisplay);
+        }
+        counterDisplay.innerHTML = `Showing ${visible} of ${totalRows} voters`;
+    }
+    
+    // Add event listeners for filters
+    document.getElementById('searchInput').addEventListener('keyup', filterTable);
+    document.getElementById('statusFilter').addEventListener('change', filterTable);
+    document.getElementById('deptFilter').addEventListener('change', filterTable);
+    document.getElementById('yearFilter').addEventListener('change', filterTable);
+    
+    function resetPassword(userId, userName) {
+        currentUserId = userId;
+        document.getElementById('studentName').textContent = userName;
+        document.getElementById('resetModal').style.display = 'flex';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+    }
+    
+    function closeModal() {
+        document.getElementById('resetModal').style.display = 'none';
+        currentUserId = null;
+    }
+    
+    async function submitPasswordReset() {
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmNewPassword').value;
+        
+        if (newPassword.length < 4) {
+            alert('❌ Password must be at least 4 characters');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            alert('❌ Passwords do not match');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/admin/reset_voter_password/${currentUserId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ password: newPassword })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('✅ Password reset successfully! The student has been notified via email.');
+                closeModal();
+                location.reload();
+            } else {
+                alert('❌ Error: ' + data.error);
+            }
+        } catch (error) {
+            alert('❌ An error occurred. Please try again.');
+        }
+    }
+    
+    function downloadTemplate() {
+        const csvContent = "student_id,name,email,department,year,password\nSTU001,John Doe,john.doe@university.edu,Computer Science,3,password123\nSTU002,Jane Smith,jane.smith@university.edu,Business,2,password123";
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'voters_template.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+    
+    function bulkImport() {
+        const fileInput = document.getElementById('csvFile');
+        if (!fileInput.files[0]) {
+            alert('Please select a CSV file first');
+            return;
+        }
+        
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            const content = e.target.result;
+            const lines = content.split('\n');
+            const headers = lines[0].split(',');
+            
+            let successCount = 0;
+            let errorCount = 0;
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim()) {
+                    const values = lines[i].split(',');
+                    if (values.length >= 6) {
+                        // Create form data for each student
+                        const formData = new FormData();
+                        formData.append('student_id', values[0]);
+                        formData.append('name', values[1]);
+                        formData.append('email', values[2]);
+                        formData.append('department', values[3]);
+                        formData.append('year_of_study', values[4]);
+                        formData.append('password', values[5]);
+                        formData.append('confirm_password', values[5]);
+                        
+                        // Send request (you'll need to handle this asynchronously)
+                        fetch('/admin/register_voter', {
+                            method: 'POST',
+                            body: formData
+                        }).then(response => {
+                            if (response.ok) successCount++;
+                            else errorCount++;
+                        }).catch(() => errorCount++);
+                    }
+                }
+            }
+            
+            setTimeout(() => {
+                alert(`✅ Import completed!\nSuccess: ${successCount}\nFailed: ${errorCount}`);
+                location.reload();
+            }, 2000);
+        };
+        
+        reader.readAsText(file);
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('resetModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+    
+    // Auto-hide flash messages
+    setTimeout(() => {
+        document.querySelectorAll('.flash').forEach(flash => {
+            flash.style.opacity = '0';
+            setTimeout(() => flash.remove(), 300);
+        });
+    }, 3000);
+    
+    // Animated counter for stats
+    function animateValue(element, start, end, duration) {
+        const range = end - start;
+        const increment = range / (duration / 16);
+        let current = start;
+        const timer = setInterval(() => {
+            current += increment;
+            if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                clearInterval(timer);
+                current = end;
+            }
+            if (element) element.textContent = Math.round(current);
+        }, 16);
+    }
+</script>
+
+<style>
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    input:focus, select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .voter-row {
+        transition: background-color 0.3s;
+    }
+    
+    .voter-row:hover {
+        background-color: #f9fafb;
+    }
+    
+    @media (max-width: 768px) {
+        table {
+            font-size: 0.85rem;
+        }
+        td, th {
+            padding: 8px !important;
+        }
+    }
+</style>
+{% endblock %}

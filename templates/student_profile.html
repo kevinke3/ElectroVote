@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="font-size: 2rem; margin: 32px 0;">My Profile</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 32px;">
+        <!-- Profile Information -->
+        <div class="card">
+            <h3 style="font-size: 1.3rem; margin-bottom: 20px;">📋 Personal Information</h3>
+            <form method="POST" id="profileForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Student ID</label>
+                    <input type="text" value="{{ user.student_id }}" disabled 
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; background: #f9fafb;">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Full Name *</label>
+                    <input type="text" name="name" value="{{ user.name }}" required 
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Email Address</label>
+                    <input type="email" name="email" value="{{ user.email or '' }}" 
+                           placeholder="your.email@university.edu"
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Department</label>
+                    <select name="department" style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                        <option value="">Select Department</option>
+                        <option value="Computer Science" {% if user.department == 'Computer Science' %}selected{% endif %}>Computer Science</option>
+                        <option value="Engineering" {% if user.department == 'Engineering' %}selected{% endif %}>Engineering</option>
+                        <option value="Business" {% if user.department == 'Business' %}selected{% endif %}>Business</option>
+                        <option value="Medicine" {% if user.department == 'Medicine' %}selected{% endif %}>Medicine</option>
+                        <option value="Arts" {% if user.department == 'Arts' %}selected{% endif %}>Arts</option>
+                        <option value="Sciences" {% if user.department == 'Sciences' %}selected{% endif %}>Sciences</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Year of Study</label>
+                    <select name="year_of_study" style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                        <option value="">Select Year</option>
+                        <option value="1" {% if user.year_of_study == 1 %}selected{% endif %}>1st Year</option>
+                        <option value="2" {% if user.year_of_study == 2 %}selected{% endif %}>2nd Year</option>
+                        <option value="3" {% if user.year_of_study == 3 %}selected{% endif %}>3rd Year</option>
+                        <option value="4" {% if user.year_of_study == 4 %}selected{% endif %}>4th Year</option>
+                        <option value="5" {% if user.year_of_study == 5 %}selected{% endif %}>5th Year+</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Update Profile</button>
+            </form>
+        </div>
+        
+        <!-- Change Password -->
+        <div class="card">
+            <h3 style="font-size: 1.3rem; margin-bottom: 20px;">🔐 Change Password</h3>
+            <div id="passwordForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter current password" 
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Min. 4 characters" 
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Re-enter new password" 
+                           style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px;">
+                </div>
+                
+                <button onclick="changePassword()" class="btn btn-primary" style="width: 100%;">Change Password</button>
+            </div>
+        </div>
+        
+        <!-- Voting History -->
+        <div class="card">
+            <h3 style="font-size: 1.3rem; margin-bottom: 20px;">📜 Voting History</h3>
+            {% if voting_history %}
+                <div style="max-height: 400px; overflow-y: auto;">
+                    {% for vote in voting_history %}
+                    <div style="padding: 16px; border-bottom: 1px solid #e5e7eb;">
+                        <div style="font-weight: 600; color: #2563eb;">{{ vote.election.title }}</div>
+                        <div style="font-size: 0.9rem; margin-top: 5px;">Voted for: <strong>{{ vote.candidate.name }}</strong></div>
+                        <div style="font-size: 0.8rem; color: #6b7280; margin-top: 5px;">{{ vote.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; color: #6b7280;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🗳️</div>
+                    <p>You haven't voted in any elections yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    async function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            alert('Please fill in all fields');
+            return;
+        }
+        
+        if (newPassword.length < 4) {
+            alert('New password must be at least 4 characters');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            alert('New passwords do not match');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/student/change_password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Password changed successfully!');
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        }
+    }
+</script>
+
+<style>
+    input:focus, select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+</style>
+{% endblock %}

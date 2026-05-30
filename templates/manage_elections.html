@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="font-size: 2rem; margin: 32px 0;">Manage Elections</h2>
+
+<div class="card" style="margin-bottom: 32px;">
+    <h3>Create New Election</h3>
+    <form method="POST" action="/admin/add_election" style="display: grid; gap: 16px; margin-top: 20px;">
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Election Title *</label>
+            <input type="text" name="title" placeholder="e.g., Student Council Election 2024" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Description</label>
+            <textarea name="description" placeholder="Describe this election..." rows="3" 
+                      style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;"></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Start Date & Time *</label>
+                <input type="datetime-local" name="start_date" required 
+                       value="{{ datetime.now().strftime('%Y-%m-%dT%H:%M') }}"
+                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">End Date & Time *</label>
+                <input type="datetime-local" name="end_date" required 
+                       value="{{ (datetime.now() + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M') }}"
+                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-family: 'Outfit', sans-serif;">
+            </div>
+        </div>
+        
+        <div style="background: #f0f9ff; padding: 12px; border-radius: 12px; margin: 8px 0;">
+            <p style="color: #0369a1; font-size: 0.9rem;">
+                💡 Tip: Make sure the start date is in the past or present, and end date is in the future for students to see it.
+            </p>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Create Election</button>
+    </form>
+</div>
+
+<h3>Existing Elections</h3>
+<div style="display: grid; gap: 16px;">
+    {% for election in elections %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 16px;">
+            <div style="flex: 1;">
+                <h4 style="font-size: 1.2rem; margin-bottom: 8px;">{{ election.title }}</h4>
+                <p style="color: #6b7280; margin: 8px 0;">{{ election.description[:100] }}</p>
+                <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px;">
+                    <small style="color: #6b7280;">📅 Start: {{ election.start_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                    <small style="color: #6b7280;">⏰ End: {{ election.end_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                    <small style="color: #6b7280;">🕐 Current UTC: {{ datetime.utcnow().strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    {% if election.start_date <= datetime.utcnow() and election.end_date >= datetime.utcnow() %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">✓ Currently Active</span>
+                    {% elif election.start_date > datetime.utcnow() %}
+                        <span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">⏳ Upcoming</span>
+                    {% else %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">✗ Expired</span>
+                    {% endif %}
+                    
+                    {% if election.is_active %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">✓ Enabled</span>
+                    {% else %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">✗ Disabled</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <a href="/admin/toggle_election/{{ election.id }}" class="btn btn-outline" style="margin-right: 8px;">
+                    {{ 'Deactivate' if election.is_active else 'Activate' }}
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+</style>
+{% endblock %}
